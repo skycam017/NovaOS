@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "NovaOS — AI-Powered Web Operating System",
+  "short_name": "NovaOS",
+  "description": "An AI-powered web operating system with AI App Studio and App Store.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050a07",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./icons/novaos-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/novaos-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/novaos.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

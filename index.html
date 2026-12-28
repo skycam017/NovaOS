@@ -3,23 +3,37 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10b981"><meta name="description" content="NovaOS — AI-powered web operating system with AI App Studio and App Store.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NovaOS">
+<link rel="icon" type="image/svg+xml" href="./icons/novaos.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="./icons/novaos-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>NovaOS — AI-Powered Web Operating System</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}button,input,textarea{font:inherit}.wall{background:radial-gradient(circle at 18% 22%,rgba(16,185,129,.58),transparent 44%),radial-gradient(circle at 82% 18%,rgba(5,150,105,.48),transparent 42%),radial-gradient(circle at 52% 88%,rgba(52,211,153,.35),transparent 48%),linear-gradient(135deg,#050a07,#0a0f0c 55%,#060b08)}.glass{background:rgba(10,15,12,.72);backdrop-filter:blur(22px);border:1px solid rgba(52,211,153,.2);color:#f8fafc;box-shadow:0 20px 55px #0008}.icon{transition:transform .18s}.icon:hover{transform:translateY(-3px) scale(1.05)}.win{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}button,input,textarea{font:inherit}.hidden{display:none!important}.wall{background:radial-gradient(circle at 18% 22%,rgba(16,185,129,.58),transparent 44%),radial-gradient(circle at 82% 18%,rgba(5,150,105,.48),transparent 42%),radial-gradient(circle at 52% 88%,rgba(52,211,153,.35),transparent 48%),linear-gradient(135deg,#050a07,#0a0f0c 55%,#060b08)}.glass{background:rgba(10,15,12,.72);backdrop-filter:blur(22px);border:1px solid rgba(52,211,153,.2);color:#f8fafc;box-shadow:0 20px 55px #0008}.icon{transition:transform .18s}.icon:hover{transform:translateY(-3px) scale(1.05)}.win{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 </style>
 </head>
 <body class="wall text-white">
 <div class="h-full flex flex-col relative">
 <header class="h-10 shrink-0 px-4 flex items-center justify-between bg-black/40 backdrop-blur-xl border-b border-emerald-300/15 text-xs z-10">
 <div class="flex items-center gap-4"><button class="font-bold" onclick="openApp('settings')"><span class="text-emerald-300">✦</span> NovaOS</button><button class="hidden sm:block hover:text-emerald-300" onclick="openApp('ai-studio')">AI Studio</button><button class="hidden sm:block hover:text-emerald-300" onclick="openApp('app-store')">App Store</button><button class="hidden sm:block hover:text-emerald-300" onclick="openApp('settings')">Settings</button></div>
-<div class="flex items-center gap-3"><button onclick="toggleSearch()" title="Search">⌕</button><button onclick="toggleTheme()" id="themeBtn">🌙</button><span>◉</span><span id="clock" class="font-semibold"></span></div>
+<div class="flex items-center gap-3"><button onclick="openPwaModal()" title="Install NovaOS" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/35">📲 <span class="hidden sm:inline">Install</span></button><button onclick="toggleSearch()" title="Search">⌕</button><button onclick="toggleTheme()" id="themeBtn">🌙</button><span>◉</span><span id="clock" class="font-semibold"></span></div>
 </header>
 <main class="relative flex-1 p-5 overflow-hidden"><div id="icons" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-8 gap-5 max-w-6xl content-start"></div><div id="windows" class="absolute inset-0 pointer-events-none overflow-hidden"></div></main>
 <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20"><nav id="dock" class="glass rounded-2xl px-3 py-2 flex gap-3 items-center"></nav></div>
 <div id="overlay" class="hidden fixed inset-0 bg-black/55 z-30 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()"><div class="glass win rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-auto p-5"><div class="flex justify-between items-center mb-4"><h2 id="modalTitle" class="font-bold text-lg"></h2><button onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<div id="pwaModal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closePwaModal()">
+<section role="dialog" aria-modal="true" aria-labelledby="pwaTitle" class="glass win rounded-2xl w-full max-w-md p-5">
+<div class="flex items-start gap-4"><img src="./icons/novaos.svg" alt="" class="w-14 h-14 rounded-2xl"><div class="flex-1"><h2 id="pwaTitle" class="font-bold text-lg">Install NovaOS</h2><p class="text-xs opacity-75 mt-1">Add NovaOS to your device for a standalone, full-screen experience. Your apps and settings stay saved in this browser.</p></div><button onclick="closePwaModal()" aria-label="Close install information">✕</button></div>
+<div id="nativeInstallArea" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/20 p-3 mt-4 flex items-center justify-between gap-3"><span class="text-xs">Your browser supports one-click installation.</span><button onclick="installNovaOS()" class="px-3 py-2 rounded-lg bg-emerald-500 text-white text-xs font-bold">Install now</button></div>
+<div class="rounded-xl bg-white/5 p-3 mt-4 text-xs"><h3 class="font-bold mb-2">iPhone / iPad (Safari)</h3><ol class="list-decimal list-inside space-y-1.5 opacity-85"><li>Tap the Share button in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> to install NovaOS.</li></ol></div>
+<div class="rounded-xl bg-white/5 p-3 mt-3 text-xs"><h3 class="font-bold mb-1">Android / desktop</h3><p class="opacity-85">Use <b>Install app</b> in your browser’s menu, or choose Install now when the button is available.</p></div>
+<div id="pwaMessage" role="status" class="text-xs opacity-70 mt-3"></div>
+<div class="flex items-center justify-between mt-4"><a href="./icons/novaos.svg" download="novaos-icon.svg" class="text-xs text-emerald-200 underline">Download NovaOS icon</a><button onclick="closePwaModal()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs">Done</button></div>
+</section></div>
 <div id="search" class="hidden fixed inset-0 bg-black/40 z-40 flex justify-center pt-20 px-4" onclick="if(event.target===this)toggleSearch()"><div class="glass rounded-2xl w-full max-w-lg p-3 h-fit"><input id="searchInput" class="w-full bg-transparent outline-none p-2" placeholder="Search apps..." oninput="renderSearch()"><div id="searchResults" class="mt-2"></div></div></div>
 </div>
 <script>
@@ -42,13 +56,28 @@ function modal(title,html){document.getElementById('modalTitle').textContent=tit
 function closeModal(){document.getElementById('overlay').classList.add('hidden')}
 function showStore(){modal('🛍️ App Store',`<p class="text-sm opacity-75 mb-4">Get mini-apps for your NovaOS desktop.</p><div class="grid sm:grid-cols-2 gap-3">${apps.map(a=>`<article class="rounded-xl bg-white/5 border border-white/10 p-3"><div class="flex gap-3"><span class="text-3xl">${a.icon}</span><div><b>${a.name}</b><p class="text-xs opacity-70">${a.desc}</p></div></div><button class="mt-3 px-3 py-1 rounded-lg bg-emerald-500 text-xs" onclick="${installed.includes(a.id)?`openApp('${a.id}')`:`install('${a.id}')`}">${installed.includes(a.id)?'Open':'Get'}</button></article>`).join('')}</div><button class="mt-4 px-3 py-2 rounded-lg bg-emerald-500 text-sm" onclick="showStudio()">Open AI Studio ✨</button>`)}
 function install(id){if(!installed.includes(id))installed.push(id);save();render();showStore()}
-function showSettings(){modal('⚙️ Settings',`<h3 class="font-semibold mb-2">Appearance</h3><button class="px-3 py-2 rounded-lg bg-emerald-500" onclick="toggleTheme();showSettings()">Toggle ${theme==='dark'?'Light':'Dark'} theme</button><h3 class="font-semibold mt-5 mb-2">Home Screen Apps</h3>${installed.map(id=>`<div class="flex justify-between py-2 border-b border-white/10">${app(id)?.icon||''} ${app(id)?.name||id}<button class="text-rose-300" onclick="installed=installed.filter(x=>x!=='${id}');save();render();showSettings()">Remove</button></div>`).join('')}`)}
+function showSettings(){modal('⚙️ Settings',`<h3 class="font-semibold mb-2">Appearance</h3><button class="px-3 py-2 rounded-lg bg-emerald-500" onclick="toggleTheme();showSettings()">Toggle ${theme==='dark'?'Light':'Dark'} theme</button><section class="mt-5 rounded-xl border border-white/10 bg-white/5 p-3"><h3 class="font-semibold">Progressive Web App</h3><p class="text-xs opacity-75 mt-1">Install NovaOS on your home screen or desktop. The app supports a standalone window and an offline shell.</p><button class="mt-3 px-3 py-2 rounded-lg bg-emerald-500 text-xs font-semibold" onclick="openPwaModal()">📲 Install NovaOS</button></section><h3 class="font-semibold mt-5 mb-2">Home Screen Apps</h3>${installed.map(id=>`<div class="flex justify-between py-2 border-b border-white/10">${app(id)?.icon||''} ${app(id)?.name||id}<button class="text-rose-300" onclick="installed=installed.filter(x=>x!=='${id}');save();render();showSettings()">Remove</button></div>`).join('')}`)}
 function showStudio(){modal('✨ AI App Studio',`<p class="text-sm opacity-75">Create a mini-app with your preferred AI model, then add its HTML in the source field to preview it locally.</p><label class="block text-xs mt-4 mb-1">App name</label><input id="appName" value="My AI App" class="w-full rounded-lg bg-black/30 border border-white/20 p-2 text-sm"><label class="block text-xs mt-3 mb-1">Single-file HTML</label><textarea id="appCode" rows="8" placeholder="Paste your app's HTML here" class="w-full rounded-lg bg-black/30 border border-white/20 p-2 text-xs"></textarea><button class="mt-3 px-4 py-2 rounded-lg bg-emerald-500 text-sm" onclick="publish()">Publish to App Store</button>`)}
 function publish(){let code=document.getElementById('appCode').value.trim(),name=document.getElementById('appName').value.trim()||'My AI App';if(!code){alert('Paste a single-file HTML app first.');return}let id='custom-'+Date.now();apps.unshift({id,name,icon:'🚀',color:'#10b981',category:'AI Published',desc:'Created in NovaOS AI Studio.',html:code});let custom=JSON.parse(localStorage.getItem('nova-custom')||'[]');custom.unshift({id,name,icon:'🚀',color:'#10b981',category:'AI Published',desc:'Created in NovaOS AI Studio.',html:code});localStorage.setItem('nova-custom',JSON.stringify(custom));closeModal();showStore()}
 function toggleSearch(){let s=document.getElementById('search');s.classList.toggle('hidden');if(!s.classList.contains('hidden')){document.getElementById('searchInput').value='';renderSearch();document.getElementById('searchInput').focus()}}
 function renderSearch(){let q=document.getElementById('searchInput').value.toLowerCase(),items=[...system,...apps].filter(a=>a.name.toLowerCase().includes(q));document.getElementById('searchResults').innerHTML=items.map(a=>`<button class="block w-full text-left p-2 rounded-lg hover:bg-white/10" onclick="toggleSearch();openApp('${a.id}')">${a.icon} ${a.name}</button>`).join('')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();document.getElementById('search').classList.add('hidden')}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggleSearch()}});
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+let deferredInstallPrompt=null;
+function openPwaModal(){document.getElementById('pwaModal').classList.remove('hidden')}
+function closePwaModal(){document.getElementById('pwaModal').classList.add('hidden')}
+async function installNovaOS(){
+  if(!deferredInstallPrompt)return;
+  const promptEvent=deferredInstallPrompt;
+  deferredInstallPrompt=null;
+  document.getElementById('nativeInstallArea').classList.add('hidden');
+  await promptEvent.prompt();
+  const choice=await promptEvent.userChoice;
+  document.getElementById('pwaMessage').textContent=choice.outcome==='accepted'?'NovaOS was added to your device.':'Installation was dismissed. You can install later from your browser menu.';
+}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;document.getElementById('nativeInstallArea').classList.remove('hidden')});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;document.getElementById('nativeInstallArea').classList.add('hidden');document.getElementById('pwaMessage').textContent='NovaOS is installed.'});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('NovaOS offline support could not start:',error)))}
 const saved=JSON.parse(localStorage.getItem('nova-custom')||'[]');apps.unshift(...saved.filter(s=>!apps.some(a=>a.id===s.id)));render();tick();setInterval(tick,15000);
 </script>
 </body></html>
