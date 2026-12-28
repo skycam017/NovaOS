@@ -8,6 +8,37 @@ const firebaseConfig = {
   measurementId: 'G-W8JQLGJ0LQ'
 };
 
+const redirectPendingKey = 'nova-google-signin-pending';
+
+function authErrorMessage(error) {
+  switch (error?.code) {
+    case 'auth/unauthorized-domain':
+      return `Google sign-in is blocked for ${location.hostname}. In Firebase Console, open Authentication → Settings → Authorized domains and add ${location.hostname}.`;
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is disabled. In Firebase Console, open Authentication → Sign-in method and enable Google.';
+    case 'auth/popup-blocked':
+    case 'auth/operation-not-supported-in-this-environment':
+      return 'This browser blocked the sign-in popup. Trying a full-page Google sign-in instead.';
+    case 'auth/popup-closed-by-user':
+      return 'The Google sign-in window was closed before finishing. Try again and complete sign-in.';
+    case 'auth/network-request-failed':
+      return 'Could not reach Google sign-in. Check your connection, disable blocking extensions for this page, and retry.';
+    case 'auth/invalid-api-key':
+      return 'The Firebase web API key is invalid. Check the Firebase app configuration.';
+    case 'auth/invalid-continue-uri':
+      return `Firebase rejected this return address. Add ${location.hostname} to the Firebase Authentication authorized domains.`;
+    default:
+      return error?.message || 'Google sign-in failed. Check the Firebase Authentication setup and retry.';
+  }
+}
+
+function reportAuthError(error) {
+  console.error('NovaOS Google sign-in failed:', error);
+  window.dispatchEvent(new CustomEvent('nova-auth-error', {
+    detail: authErrorMessage(error)
+  }));
+}
+
 async function initializeCloudStore() {
   try {
     const [appSdk, authSdk, firestoreSdk] = await Promise.all([
@@ -22,7 +53,23 @@ async function initializeCloudStore() {
     const appsCollection = firestoreSdk.collection(db, 'apps');
 
     window.novaCloud = {
-      signIn: () => authSdk.signInWithPopup(auth, googleProvider),
+      formatAuthError: authErrorMessage,
+      signIn: async () => {
+        try {
+          await authSdk.signInWithPopup(auth, googleProvider);
+        } catch (error) {
+          if (!['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error?.code)) {
+            throw error;
+          }
+          sessionStorage.setItem(redirectPendingKey, '1');
+          try {
+            await authSdk.signInWithRedirect(auth, googleProvider);
+          } catch (redirectError) {
+            sessionStorage.removeItem(redirectPendingKey);
+            throw redirectError;
+          }
+        }
+      },
       signOut: () => authSdk.signOut(auth),
       publishApp: async app => {
         if (!auth.currentUser) throw new Error('Sign in with Google before publishing.');
@@ -53,6 +100,18 @@ async function initializeCloudStore() {
         detail: user ? { uid: user.uid, displayName: user.displayName, email: user.email } : null
       }));
     });
+
+    try {
+      await authSdk.getRedirectResult(auth);
+      if (sessionStorage.getItem(redirectPendingKey) === '1') {
+        sessionStorage.removeItem(redirectPendingKey);
+        window.dispatchEvent(new CustomEvent('nova-auth-returned'));
+      }
+    } catch (error) {
+      sessionStorage.removeItem(redirectPendingKey);
+      reportAuthError(error);
+      window.dispatchEvent(new CustomEvent('nova-auth-returned'));
+    }
 
     const publishedApps = firestoreSdk.query(
       appsCollection,

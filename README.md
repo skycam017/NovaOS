@@ -12,7 +12,7 @@ The App Store reads published apps from the Firebase project configured in `fire
 Before cloud publishing works:
 
 1. In Firebase Console, create the Firestore database and enable **Google** under Authentication → Sign-in method.
-2. Add `skycam017.github.io` under Authentication → Settings → Authorized domains.
+2. Add `skycam017.github.io` under Authentication → Settings → Authorized domains. This is required for Google sign-in on the published GitHub Pages site.
 3. Publish the repository's Firestore rules with Firebase CLI: `firebase deploy --only firestore:rules`.
 
 The Firebase web configuration is client-side configuration, not an admin credential. The Firestore rules restrict publishing to signed-in users, limit app fields and size, allow public reads of published apps, and let creators delete only their own apps. Never put a Firebase service-account key in this repository.
