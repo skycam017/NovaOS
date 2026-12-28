@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /apps/{appId} {
+      function signedIn() {
+        return request.auth != null;
+      }
+
+      function validApp() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+            'name', 'icon', 'color', 'category', 'desc', 'author',
+            'ownerUid', 'type', 'embedUrl', 'html', 'status', 'createdAt'
+          ])
+          && data.keys().hasOnly([
+            'name', 'icon', 'color', 'category', 'desc', 'author',
+            'ownerUid', 'type', 'embedUrl', 'html', 'status', 'createdAt'
+          ])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+          && data.icon is string && data.icon.size() > 0 && data.icon.size() <= 32
+          && data.color is string && data.color.matches('^#[0-9A-Fa-f]{6}$')
+          && data.category in ['Productivity', 'Games', 'Utilities', 'Creative']
+          && data.desc is string && data.desc.size() <= 160
+          && data.author is string && data.author.size() > 0 && data.author.size() <= 100
+          && data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid.size() <= 128
+          && data.status == 'published'
+          && data.createdAt == request.time
+          && (
+            (data.type == 'html'
+              && data.html is string && data.html.size() > 0 && data.html.size() <= 150000
+              && data.embedUrl == '')
+            ||
+            (data.type == 'embed'
+              && data.html == ''
+              && data.embedUrl is string && data.embedUrl.size() <= 2048
+              && data.embedUrl.matches('https://[^/@]+.*'))
+          );
+      }
+
+      allow get, list: if resource.data.status == 'published';
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validApp();
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}
