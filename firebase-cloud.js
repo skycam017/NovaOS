@@ -54,6 +54,10 @@ async function initializeCloudStore() {
 
     window.novaCloud = {
       formatAuthError: authErrorMessage,
+      getIdToken: async () => {
+        if (!auth.currentUser) throw new Error('Sign in with Google before generating an app.');
+        return auth.currentUser.getIdToken();
+      },
       signIn: async () => {
         try {
           await authSdk.signInWithPopup(auth, googleProvider);

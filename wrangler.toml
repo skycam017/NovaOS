@@ -1,0 +1,7 @@
+name = "novaos-ai-studio"
+main = "worker.js"
+compatibility_date = "2026-12-30"
+
+[vars]
+FIREBASE_PROJECT_ID = "novaos-81a1e"
+ALLOWED_ORIGIN = "https://skycam017.github.io"

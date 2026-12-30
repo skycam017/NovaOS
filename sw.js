@@ -1,4 +1,4 @@
-const CACHE_NAME = 'novaos-shell-v1';
+const CACHE_NAME = 'novaos-shell-v2';
 
 self.addEventListener('install', event => {
   const base = self.registration.scope;
@@ -7,7 +7,8 @@ self.addEventListener('install', event => {
       .then(cache => cache.addAll([
         base,
         new URL('manifest.webmanifest', base).href,
-        new URL('icons/novaos.svg', base).href
+        new URL('icons/novaos.svg', base).href,
+        new URL('studio-config.js', base).href
       ]))
       .then(() => self.skipWaiting())
   );

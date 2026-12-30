@@ -2,7 +2,7 @@
   "id": "./",
   "name": "NovaOS — AI-Powered Web Operating System",
   "short_name": "NovaOS",
-  "description": "An AI-powered web operating system with AI App Studio and App Store.",
+  "description": "An AI-powered web operating system with Studio and App Store.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

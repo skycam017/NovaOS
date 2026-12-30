@@ -5,6 +5,20 @@ NovaOS is an installable Progressive Web App. On supported browsers, use the **I
 
 The GitHub Pages deployment is available at <https://skycam017.github.io/NovaOS/>.
 
+## Studio AI creator setup
+
+Studio can generate and refine HTML apps using Gemini through a Cloudflare Worker. The Gemini key stays in the Worker and is never shipped to the GitHub Pages client. The Worker verifies Firebase ID tokens, accepts requests only from the NovaOS Pages origin, and the Studio preview runs in a sandboxed iframe.
+
+To enable generation:
+
+1. Install Wrangler and authenticate to your Cloudflare account with `npx wrangler login`.
+2. From this repository, deploy the Worker with `npx wrangler deploy`.
+3. Add your Gemini API key as a Worker secret with `npx wrangler secret put GEMINI_API_KEY`.
+4. Open `studio-config.js` and set `window.NOVA_AI_PROXY_URL` to the HTTPS `workers.dev` URL Wrangler reports.
+5. Commit and push that config change so the Pages site uses your Worker.
+
+Google sign-in and Firebase's authorized domain must also be configured as described below. Gemini requests require a signed-in creator and may incur Google API charges. Keep the Worker secret private.
+
 ## Shared App Store setup
 
 The App Store reads published apps from the Firebase project configured in `firebase-cloud.js`. Creators sign in with Google; anyone can browse, install, and run published apps. HTML apps run in a sandboxed iframe, and website embeds accept HTTPS links only.
